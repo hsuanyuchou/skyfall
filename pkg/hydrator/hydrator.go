@@ -67,6 +67,37 @@ func MakeHydrator(ctx context.Context, cacheSize int64, authInfo *xrpc.AuthInfo)
 	return &h, nil
 }
 
+func MakeHydratorWithoutAuthInfo(ctx context.Context, cacheSize int64) (*Hydrator, error) {
+	cache, err := ristretto.NewCache(&ristretto.Config{
+		NumCounters: 1e8, // number of keys to track frequency of
+		MaxCost:     cacheSize,
+		BufferItems: 64, // number of keys per Get buffer
+		Cost: func(value interface{}) int64 {
+			val := int64(size.Of(value))
+			return val
+		},
+	})
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to create cache: %+v", err)
+	}
+
+	h := Hydrator{
+		Cache:   cache,
+		Context: ctx,
+		Client: &xrpc.Client{
+			Client: utils.RetryingHTTPClient(),
+			Host:   "https://public.api.bsky.app", // We generally want to use the public.api.bsky.app host for all requests, since they are doing the indexing (and it's public with big rate limits)
+			// Auth:   authInfo,
+		},
+		IdentityDirectory: atpidentity.DefaultDirectory(),
+		// AuthInfo:          authInfo,
+		Ratelimit: ratelimit.New(1000), // 1000 requests per second; empirically we find that this is fine
+	}
+
+	return &h, nil
+}
+
 func namespaceKey(namespace string, key string) string {
 	return fmt.Sprintf("%s:%s", namespace, key)
 }

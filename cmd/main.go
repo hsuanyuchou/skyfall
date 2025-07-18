@@ -414,14 +414,14 @@ func pullCmd(cctx *cli.Context) error {
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM)
 
-	// Authenticate
-	authInfo, err := authenticate(cctx)
-	if err != nil {
-		log.Fatalf("Failed to authenticate: %+v", err)
-		return err
-	}
+	// // Authenticate
+	// authInfo, err := authenticate(cctx)
+	// if err != nil {
+	// 	log.Fatalf("Failed to authenticate: %+v", err)
+	// 	return err
+	// }
 
-	hydrator, err := hydrator.MakeHydrator(cctx.Context, cctx.Int64("cache-size"), authInfo)
+	hydrator, err := hydrator.MakeHydratorWithoutAuthInfo(cctx.Context, cctx.Int64("cache-size"))
 	if err != nil {
 		log.Fatalf("Failed to create hydrator: %+v", err)
 		return err
