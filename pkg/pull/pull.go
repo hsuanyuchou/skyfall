@@ -247,7 +247,7 @@ func (s *Pull) BeginDownloading(ctx context.Context, numWorkers int) error {
 	// Close the output channel
 	close(s.Output)
 
-	<-ctx.Done()
+	// <-ctx.Done()
 	log.Infof("Shutting down...")
 
 	return nil
