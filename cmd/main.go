@@ -459,7 +459,9 @@ func pullCmd(cctx *cli.Context) error {
 	// Start downloading repos
 	go func() {
 		err := client.BeginDownloading(ctx, cctx.Int("worker-count"))
-		log.Errorf("Downloading ended unexpectedly: %+v", err)
+		if err != nil {
+			log.Errorf("Downloading ended unexpectedly: %+v", err)
+		}
 		cancel()
 	}()
 
