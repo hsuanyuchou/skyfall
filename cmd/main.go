@@ -466,7 +466,10 @@ func pullCmd(cctx *cli.Context) error {
 	}()
 
 	// Start the output stream
-	go output.StreamOutput(ctx)
+	go func() {
+		output.StreamOutput(ctx)
+		cancel()
+	}()
 
 	waitOnSignals(ctx, signals)
 	return nil

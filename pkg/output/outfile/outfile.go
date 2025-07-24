@@ -55,9 +55,9 @@ func (outfile Outfile) StreamOutput(ctx context.Context) error {
 	defer f.Close()
 
 	_, cancel := context.WithCancel(ctx)
+	defer cancel()
 
-	for {
-		e := <-outfile.OutputChannel
+	for e := range outfile.OutputChannel {
 
 		if outfile.StringifyFull {
 			// Set "full" to the JSON representation of "full"
@@ -80,4 +80,6 @@ func (outfile Outfile) StreamOutput(ctx context.Context) error {
 			cancel()
 		}
 	}
+
+	return nil
 }

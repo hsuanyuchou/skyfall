@@ -14,7 +14,6 @@ import (
 	log "github.com/sirupsen/logrus"
 	"github.com/stanfordio/skyfall/pkg/census"
 	"github.com/stanfordio/skyfall/pkg/hydrator"
-	// "github.com/bluesky-social/indigo/api/bsky"
 )
 
 type intermediateState struct {
@@ -247,7 +246,6 @@ func (s *Pull) BeginDownloading(ctx context.Context, numWorkers int) error {
 	// Close the output channel
 	close(s.Output)
 
-	// <-ctx.Done()
 	log.Infof("Shutting down...")
 
 	return nil
