@@ -9,6 +9,7 @@ import (
 	"sort"
 	"sync"
 
+	"github.com/bluesky-social/indigo/api/bsky"
 	"github.com/bluesky-social/indigo/repo"
 	"github.com/ipfs/go-cid"
 	log "github.com/sirupsen/logrus"
@@ -65,6 +66,11 @@ func (s *Pull) handleDownloadRequest(ctx context.Context, downloadRequest *carPu
 		if err != nil {
 			log.Errorf("Failed to get record %s from car %s from %s: %v", v.String(), downloadRequest.did, downloadRequest.pdsEndpoint, err)
 			return err
+		}
+
+		// skip if record is not bsky.FeedPost
+		if _, ok := rec.(*bsky.FeedPost); !ok {
+			return nil
 		}
 
 		// Hydrate the record
